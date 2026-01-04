@@ -1,0 +1,40 @@
+############################
+# Arduino IDE
+############################
+
+# Dossiers de build
+build/
+out/
+.build/
+
+# Fichiers générés à la compilation
+*.elf
+*.hex
+*.bin
+*.map
+*.eep
+
+# Fichiers temporaires / sauvegardes Arduino
+*.ino~
+*.pde~
+
+############################
+# Arduino IDE 2.x
+############################
+
+.arduino/
+arduino-cli.yaml
+
+############################
+# OS
+############################
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+
+# Linux
+*~
