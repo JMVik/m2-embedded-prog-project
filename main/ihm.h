@@ -20,6 +20,7 @@
 typedef enum {
   SCREEN_HOME = 0, /**< Écran d'accueil */
   SCREEN_MENU,      /**< Ecran des choix */
+  SCREEN_ANGLES    /**< Ecran des angles */
 } IhmScreen;
 
 

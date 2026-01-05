@@ -2,6 +2,7 @@
 #include <Wire.h>
 #include "rgb_lcd.h"
 #include "ihm.h"
+#include "angles.h"
 
 static rgb_lcd lcd;
 
@@ -66,9 +67,45 @@ static void drawMenuScreen(void) {
   }
 }
 
+static void drawAnglesScreen(void) {
+  AnglesData a = angles_get();
+
+  lcd.clear();
+
+  lcd.setCursor(0, 0);
+  lcd.print("R:");
+  lcd.print(a.roll);
+  lcd.print((char)223);
+  lcd.print(" P:");
+  lcd.print(a.pitch);
+  lcd.print((char)223);
+
+  lcd.setCursor(0, 1);
+  lcd.print("N:");
+  lcd.print(a.north);
+  lcd.print((char)223);
+}
+
 /* ============================================================
  * HANDLERS D'ÉCRANS
  * ============================================================ */
+
+static void handleHome(JoyAction action) {
+  switch (action) {
+
+    case JOY_CLICK:
+    case JOY_RIGHT:
+        currentScreen = SCREEN_MENU;
+        menuIndex = 0;
+        drawMenuScreen();
+        break;
+
+    case JOY_UP:
+    case JOY_DOWN:
+    default:
+        break;
+  }
+}
 
 static void handleMenu(JoyAction action) {
   if (action == JOY_UP) {
@@ -83,35 +120,25 @@ static void handleMenu(JoyAction action) {
     currentScreen = SCREEN_HOME;
     drawHomeScreen();
   }
+  else if (action == JOY_CLICK || action == JOY_RIGHT) {
+    if (menuIndex == 0) { // Angles
+      currentScreen = SCREEN_ANGLES;
+      drawAnglesScreen();
+    }
+  }
 }
 
-static void handleHome(JoyAction action) {
-  switch (action) {
-
-    case JOY_UP:
-        currentMode = (ControlMode)((currentMode + 1) % CONTROL_MODE_COUNT);
-        drawHomeScreen();
-        break;
-
-    case JOY_DOWN:
-        currentMode = (ControlMode)((currentMode + CONTROL_MODE_COUNT - 1) % CONTROL_MODE_COUNT);
-        drawHomeScreen();
-        break;
-
-    case JOY_CLICK:
-    case JOY_RIGHT:
-        currentScreen = SCREEN_MENU;
-        menuIndex = 0;
-        drawMenuScreen();
-        break;
-
-    default:
-        break;
+static void handleAngles(JoyAction action) {
+  if (action == JOY_LEFT) {
+    currentScreen = SCREEN_MENU;
+    drawMenuScreen();
   }
 }
 
 
-/* --- API publique --- */
+/* ============================================================
+ * API PUBLIQUE
+ * ============================================================ */
 
 void ihm_init(void) {
   lcd.begin(16, 2);
@@ -136,6 +163,10 @@ void ihm_update(JoyAction action) {
 
     case SCREEN_MENU:
       handleMenu(action);
+      break;
+
+    case SCREEN_ANGLES:
+      handleAngles(action);
       break;
 
     default:

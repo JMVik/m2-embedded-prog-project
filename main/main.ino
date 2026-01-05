@@ -1,9 +1,11 @@
 #include "joystick.h"
 #include "ihm.h"
+#include "angles.h"
 
 void setup() {
   joystick_init();
   ihm_init();
+  angles_init();
 }
 
 void loop() {
