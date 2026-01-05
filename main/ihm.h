@@ -1,8 +1,11 @@
 #ifndef IHM_H
 #define IHM_H
 
-#include "joystick.h"
 #include <stdint.h>
+#include "joystick.h"
+#include "angles.h"
+#include "rotation.h"
+#include "mode_moteur.h"
 
 /**
  * @file ihm.h
@@ -20,19 +23,10 @@
 typedef enum {
   SCREEN_HOME = 0, /**< Écran d'accueil */
   SCREEN_MENU,      /**< Ecran des choix */
-  SCREEN_ANGLES    /**< Ecran des angles */
+  SCREEN_ANGLES,    /**< Ecran des angles */
+  SCREEN_ROTATION,  /**< Ecran de la rotation du moteur */
+  SCREEN_MODE_MOTEUR, /**< Ecran du mode moteur */
 } IhmScreen;
-
-
-/**
- * @enum ControlMode
- * @brief Modes de pilotage du système.
- */
-typedef enum {
-  MODE_MANUAL = 0, /**< Pilotage par potentiomètre */
-  MODE_ACCEL,      /**< Pilotage par accéléromètre */
-  MODE_CAP         /**< Pilotage par magnétomètre */
-} ControlMode;
 
 
 /**

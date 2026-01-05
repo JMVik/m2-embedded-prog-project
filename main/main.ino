@@ -5,7 +5,6 @@
 void setup() {
   joystick_init();
   ihm_init();
-  angles_init();
 }
 
 void loop() {
