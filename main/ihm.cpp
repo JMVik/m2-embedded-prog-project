@@ -11,6 +11,7 @@ static rgb_lcd lcd;
 static IhmScreen currentScreen;
 static uint8_t menuIndex;
 static uint8_t modeIndex;
+
 /* ============================================================
  * MENU PRINCIPAL
  * ============================================================ */
@@ -35,6 +36,52 @@ static const ControlMode modeList[] = {
 
 #define MODE_COUNT (sizeof(modeList) / sizeof(modeList[0]))
 
+/* ============================================================
+ * SYMBOLES LCD (NORD)
+ * ============================================================ */
+static uint8_t nordUp[8] = {
+  0b00100,
+  0b01110,
+  0b10101,
+  0b00100,
+  0b00100,
+  0b00100,
+  0b00000,
+  0b00000
+};
+
+static uint8_t nordRight[8] = {
+  0b00100,
+  0b00010,
+  0b11111,
+  0b00010,
+  0b00100,
+  0b00000,
+  0b00000,
+  0b00000
+};
+
+static uint8_t nordDown[8] = {
+  0b00000,
+  0b00100,
+  0b00100,
+  0b00100,
+  0b10101,
+  0b01110,
+  0b00100,
+  0b00000
+};
+
+static uint8_t nordLeft[8] = {
+  0b00100,
+  0b01000,
+  0b11111,
+  0b01000,
+  0b00100,
+  0b00000,
+  0b00000,
+  0b00000
+};
 
 /* ============================================================
  * UTILS
@@ -160,6 +207,34 @@ static void drawModeMoteurScreen(void) {
   }
 }
 
+static void drawCapScreen(void) {
+  CapData c = cap_get();
+  int16_t angle = c.north_angle;
+
+  uint8_t symbol;
+
+  if (angle > -45 && angle <= 45) {
+    symbol = 0;      // Nord devant
+  } else if (angle > 45 && angle <= 135) {
+    symbol = 1;      // Nord à droite
+  } else if (angle <= -45 && angle > -135) {
+    symbol = 3;      // Nord à gauche
+  } else {
+    symbol = 2;      // Nord derrière
+  }
+
+  lcd.clear();
+
+  lcd.setCursor(0, 0);
+  lcd.print("Nord ");
+  lcd.write(symbol);
+
+  lcd.setCursor(0, 1);
+  lcd.print("Ecart: ");
+  lcd.print(angle);
+  lcd.print((char)223);
+}
+
 
 /* ============================================================
  * HANDLERS D'ÉCRANS
@@ -213,6 +288,10 @@ static void handleMenu(JoyAction action) {
       modeIndex = 0;
       drawModeMoteurScreen();
     }
+    else if (menuIndex == 3 && mode_moteur_get() == MODE_CAP) {
+      currentScreen = SCREEN_CAP;
+      drawCapScreen();
+    }
   }
 }
 
@@ -224,6 +303,13 @@ static void handleAngles(JoyAction action) {
 }
 
 static void handleRotation(JoyAction action) {
+  if (action == JOY_LEFT) {
+    currentScreen = SCREEN_MENU;
+    drawMenuScreen();
+  }
+}
+
+static void handleCap(JoyAction action) {
   if (action == JOY_LEFT) {
     currentScreen = SCREEN_MENU;
     drawMenuScreen();
@@ -279,6 +365,7 @@ void ihm_init(void) {
   angles_init();
   rotation_init();
   mode_moteur_init();
+  cap_init();
 
   lcd.begin(16, 2);
   lcd.setRGB(255, 255, 255);
@@ -286,6 +373,11 @@ void ihm_init(void) {
   currentScreen = SCREEN_HOME;
   menuIndex = 0;
   modeIndex = 0;
+
+  lcd.createChar(0, nordUp);
+  lcd.createChar(1, nordRight);
+  lcd.createChar(2, nordDown);
+  lcd.createChar(3, nordLeft);
 
   drawHomeScreen();
 }
@@ -314,6 +406,10 @@ void ihm_update(JoyAction action) {
 
     case SCREEN_MODE_MOTEUR:
       handleModeMoteur(action);
+      break;
+
+    case SCREEN_CAP:
+      handleCap(action);
       break;
 
     default:

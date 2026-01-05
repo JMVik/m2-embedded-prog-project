@@ -6,6 +6,7 @@
 #include "angles.h"
 #include "rotation.h"
 #include "mode_moteur.h"
+#include "cap.h"
 
 /**
  * @file ihm.h
@@ -26,6 +27,7 @@ typedef enum {
   SCREEN_ANGLES,    /**< Ecran des angles */
   SCREEN_ROTATION,  /**< Ecran de la rotation du moteur */
   SCREEN_MODE_MOTEUR, /**< Ecran du mode moteur */
+  SCREEN_CAP        /**< Ecran du cap */
 } IhmScreen;
 
 
