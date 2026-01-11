@@ -39,19 +39,6 @@
 // Broche du potentiomètre
 #define POT_PIN              A0
 
-// Broche du tachymètre (doit supporter les interruptions)
-#define TACHY_PIN            2
-#define TACHY_PULSES_PER_REV 20   // À ajuster selon le capteur réel
-
-/* ============================================================
- * VARIABLES GLOBALES (à remplacer par modules capteurs)
- * ============================================================ */
-
-// Angles simulés (en attendant les modules des autres étudiants)
-static int16_t simulatedRoll = 0;
-static int16_t simulatedPitch = 0;
-static int16_t simulatedHeading = 0;
-
 /* ============================================================
  * FONCTIONS D'INITIALISATION
  * ============================================================ */
@@ -111,11 +98,9 @@ void loop() {
   // Récupérer le mode de pilotage actuel
   ControlMode mode = mode_moteur_get();
 
-  // TODO: Récupérer les angles réels des capteurs (modules des autres étudiants)
-  // Pour l'instant, utiliser des valeurs simulées ou lire depuis Serial
-  // simulatedRoll = angles_getRoll();
-  // simulatedPitch = angles_getPitch();
-  // simulatedHeading = cap_getHeading();
+  simulatedRoll = angles_getRoll();
+  simulatedPitch = angles_getPitch();
+  simulatedHeading = cap_getHeading();
 
   // Mettre à jour le contrôle des moteurs
   controle_update(mode, simulatedRoll, simulatedPitch, simulatedHeading);
@@ -123,8 +108,7 @@ void loop() {
   // Récupérer et afficher les données de rotation
   RotationData rotData = controle_getRotationData();
 
-  // TODO: Envoyer les données à l'IHM pour affichage
-  // rotation_set(rotData.speed_rpm, rotData.direction);
+  rotation_set(rotData.speed_rpm, rotData.direction);
 
   // Debug sur Serial (à retirer en production)
   static uint32_t lastDebugTime = 0;

@@ -56,7 +56,6 @@ static PotentiometreState state;
  */
 static int32_t mapValue(int32_t value, int32_t inMin, int32_t inMax,
                         int32_t outMin, int32_t outMax) {
-  // Formule : (value - inMin) * (outMax - outMin) / (inMax - inMin) + outMin
   return ((value - inMin) * (outMax - outMin)) / (inMax - inMin) + outMin;
 }
 

@@ -14,6 +14,8 @@
 // Angle d'inclinaison maximal pour le servo en mode Accel
 #define MAX_ROLL_ANGLE        90
 
+#define MOTOR_MAX_RPM 3000  // Vitesse max simulée du moteur
+
 /* ============================================================
  * ÉTAT INTERNE
  * ============================================================ */
@@ -32,6 +34,19 @@ static ControleState state;
 /* ============================================================
  * FONCTIONS PRIVÉES
  * ============================================================ */
+
+
+/**
+ * @brief Convertit le pourcentage de vitesse du moteur en RPM simulé.
+ *
+ * @param speedPercent Vitesse en % (-100 à +100)
+ * @return RPM simulé avec signe
+ */
+static int16_t calculateSimulatedRPM(int16_t speedPercent) {
+    int16_t rpm = (MOTOR_MAX_RPM * abs(speedPercent)) / 100;
+    if(speedPercent < 0) rpm = -rpm; // sens négatif
+    return rpm;
+}
 
 /**
  * @brief Limite une valeur entre min et max.
@@ -82,6 +97,11 @@ static int16_t headingToServoAngle(int16_t headingAngle) {
   while (headingAngle < 0) headingAngle += 360;
   while (headingAngle >= 360) headingAngle -= 360;
 
+  // Convertir en plage -180° à +180°
+  if (headingAngle > 180) {
+    headingAngle -= 360;
+  }
+
   // Si la maquette fait face au Nord (0°), le servo est au centre (90°)
   // Si la maquette tourne à droite (+angle), le servo doit tourner à gauche (-angle)
   // Formule : servoAngle = 90 - (headingAngle / 2)
@@ -98,12 +118,42 @@ static int16_t headingToServoAngle(int16_t headingAngle) {
 static void handleManualMode(void) {
   // Lire le potentiomètre pour le servo
   int16_t servoAngle = potentiometre_toServoAngle();
-  servo_setAngle(servoAngle);
+   int16_t motorSpeedPercent = potentiometre_toMotorSpeed();
 
-  // Le moteur DC n'est pas utilisé en mode Manuel dans cette implémentation
-  // (le cahier des charges dit "soit l'un soit l'autre, jamais simultanément")
-  // On pourrait utiliser un deuxième potentiomètre ou un sélecteur
-  moteur_dc_stop();
+    // Déterminer ce qui est actif : servo ou moteur
+    // Si angle servo différent de 90 => on contrôle le servo
+    // Sinon, on contrôle le moteur
+    if(servoAngle != 90) {
+        // Contrôle du servo
+        servo_setAngle(servoAngle);
+        moteur_dc_stop(); // moteur à l'arrêt
+
+        // Debug Serial
+        Serial.print("Mode Manuel - Servo Angle: ");
+        Serial.print(servoAngle);
+        Serial.println(" deg");
+
+    } else if(motorSpeedPercent != 0) {
+        // Contrôle du moteur
+        moteur_dc_setSpeed(motorSpeedPercent);
+
+        // Calcul RPM simulé
+        int16_t simulatedRPM = calculateSimulatedRPM(motorSpeedPercent);
+
+        // Debug Serial
+        Serial.print("Mode Manuel - Moteur Speed: ");
+        Serial.print(motorSpeedPercent);
+        Serial.print("% | RPM simulé: ");
+        Serial.println(simulatedRPM);
+
+        // Servo au centre
+        servo_setAngle(90);
+
+        } else {
+        // Ni servo ni moteur => tout à l'arrêt
+        moteur_dc_stop();
+        servo_setAngle(90);
+    }
 }
 
 /**
@@ -167,6 +217,7 @@ void controle_init(const ControleConfig* config) {
 
 void controle_update(ControlMode mode, int16_t rollAngle,
                      int16_t pitchAngle, int16_t headingAngle) {
+  
   if (!state.initialized) {
     return;
   }
