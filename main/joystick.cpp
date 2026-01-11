@@ -4,7 +4,7 @@
 // Broches
 #define JOY_X   A2
 #define JOY_Y   A3
-#define JOY_SW  3
+#define JOY_SW  5
 
 // Zone morte (à ajuster si besoin)
 #define DEADZONE_LOW   400
