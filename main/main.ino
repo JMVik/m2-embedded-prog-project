@@ -6,10 +6,11 @@
 
 // Instance locale unique (Passée par pointeur aux fonctions) 
 AccelData systemeAccel;
-
 Magneto mag;
+bool isAccelNumeric;
 
 void setup() {
+    isAccelNumeric = true;
     initAccel();
     Magneto_init(&mag);
     joystick_init();
@@ -29,7 +30,7 @@ void setup() {
 }
 
 void loop() {
-    getAccelerometerData(&systemeAccel, false);
+    getAccelerometerData(&systemeAccel, isAccelNumeric);
 
     Magneto_readRaw(&mag);
     Magneto_computeHeading(&mag);
