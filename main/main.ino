@@ -1,5 +1,8 @@
 #include "accelerometer.h"
 #include "magneto.h"
+#include "joystick.h"
+#include "ihm.h"
+#include "angles.h"
 
 // Instance locale unique (Passée par pointeur aux fonctions) 
 AccelData systemeAccel;
@@ -10,6 +13,8 @@ void setup() {
     Serial.begin(9600);
     initAccel();
     Magneto_init(&mag);
+    joystick_init();
+    ihm_init();
 
     // CALIBRATION : mesure l'offset initial (tourner la maquette vers Nord réel lors du téléversement)
     Magneto_readRaw(&mag);
@@ -40,6 +45,13 @@ void loop() {
     Serial.print(" | TANGAGE (Moteur DC): ");
     Serial.print(systemeAccel.pitch);
     Serial.println("°");
+
+    JoyAction action = joystick_read();
+
+    if (action != JOY_NONE) {
+      ihm_update(action);
+      delay(200);
+    }
 
     delay(100);
 }
