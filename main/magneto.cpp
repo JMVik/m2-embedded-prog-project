@@ -49,19 +49,45 @@ void Magneto_readRaw(Magneto *m) {
     m->z = ((int16_t)z_msb << 8) | z_lsb;
 }
 
+static int16_t fast_atan2_deg(int16_t y, int16_t x) {
+    int16_t angle;
+    int16_t abs_y = (y < 0) ? -y : y;
+
+    if (x == 0) {
+        if (y > 0) return 90;
+        if (y < 0) return 270;
+        return 0;
+    }
+
+    if (abs_y <= (x > 0 ? x : -x)) {
+        angle = (45 * y) / x;
+        if (x < 0)
+            angle += (y >= 0) ? 180 : -180;
+    } else {
+        angle = 90 - (45 * x) / y;
+        if (y < 0)
+            angle += 180;
+    }
+
+    if (angle < 0)
+        angle += 360;
+
+    return angle;
+}
+
+
 void Magneto_computeHeading(Magneto *m) {
-    // Calcul du cap à partir de X/Y
-    float angle = atan2((float)m->y, (float)m->x) * 180.0 / PI;
+    int16_t angle = fast_atan2_deg(m->y, m->x);
 
-    if (angle < 0) angle += 360.0;
-
-    // Application de l'offset de calibration
+    // Application de l'offset
     angle += m->offset_deg;
+
     if (angle < 0) angle += 360;
     if (angle >= 360) angle -= 360;
 
-    m->heading_deg = (int16_t)angle;
+    m->heading_deg = angle;
 }
+
 
 int16_t Magneto_getHeading(const Magneto *m) {
     return m->heading_deg;

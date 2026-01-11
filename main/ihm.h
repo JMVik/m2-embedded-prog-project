@@ -7,6 +7,8 @@
 #include "rotation.h"
 #include "mode_moteur.h"
 #include "cap.h"
+#include "magneto.h"
+#include "accelerometer.h"
 
 /**
  * @file ihm.h
@@ -43,7 +45,8 @@ void ihm_init(void);
  * @brief Met à jour l'IHM en fonction de l'action utilisateur.
  *
  * @param action Action détectée sur le joystick
+ * @param m Pointeur vers la structure Magneto pour les données de cap
  */
-void ihm_update(JoyAction action);
+void ihm_update(JoyAction action, Magneto *m, AccelData *accel);
 
 #endif /* IHM_H */

@@ -2,8 +2,8 @@
 #include "joystick.h"
 
 // Broches
-#define JOY_X   A0
-#define JOY_Y   A1
+#define JOY_X   A2
+#define JOY_Y   A3
 #define JOY_SW  3
 
 // Zone morte (à ajuster si besoin)

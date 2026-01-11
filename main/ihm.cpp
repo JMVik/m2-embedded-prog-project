@@ -39,12 +39,45 @@ static const ControlMode modeList[] = {
 /* ============================================================
  * SYMBOLES LCD (NORD)
  * ============================================================ */
-uint8_t degreeChar[8] = {
-  0b00110,
-  0b01001,
-  0b01001,
-  0b00110,
+static uint8_t nordUp[8] = {
+  0b00100,
+  0b01110,
+  0b10101,
+  0b00100,
+  0b00100,
+  0b00100,
   0b00000,
+  0b00000
+};
+
+static uint8_t nordRight[8] = {
+  0b00100,
+  0b00010,
+  0b11111,
+  0b00010,
+  0b00100,
+  0b00000,
+  0b00000,
+  0b00000
+};
+
+static uint8_t nordDown[8] = {
+  0b00000,
+  0b00100,
+  0b00100,
+  0b00100,
+  0b10101,
+  0b01110,
+  0b00100,
+  0b00000
+};
+
+static uint8_t nordLeft[8] = {
+  0b00100,
+  0b01000,
+  0b11111,
+  0b01000,
+  0b00100,
   0b00000,
   0b00000,
   0b00000
@@ -180,14 +213,17 @@ static void drawCapScreen(void) {
 
   uint8_t symbol;
 
-  if (angle > -45 && angle <= 45) {
-    symbol = 0;      // Nord devant
-  } else if (angle > 45 && angle <= 135) {
-    symbol = 1;      // Nord à droite
-  } else if (angle <= -45 && angle > -135) {
-    symbol = 3;      // Nord à gauche
-  } else {
-    symbol = 2;      // Nord derrière
+  if (angle <= 45 || angle > 315) {
+      symbol = 0;      // Nord devant
+  }
+  else if (angle > 45 && angle <= 135) {
+      symbol = 1;      // Nord à droite
+  }
+  else if (angle > 135 && angle <= 225) {
+      symbol = 2;      // Nord derrière
+  }
+  else {
+      symbol = 3;      // Nord à gauche
   }
 
   lcd.clear();
@@ -262,7 +298,10 @@ static void handleMenu(JoyAction action) {
   }
 }
 
-static void handleAngles(JoyAction action) {
+static void handleAngles(JoyAction action, Magneto *m, AccelData *accel) {
+  angles_set(accel->smoothServoAngle, accel->pitch, Magneto_getHeading(m));
+  drawAnglesScreen();
+
   if (action == JOY_LEFT) {
     currentScreen = SCREEN_MENU;
     drawMenuScreen();
@@ -276,7 +315,10 @@ static void handleRotation(JoyAction action) {
   }
 }
 
-static void handleCap(JoyAction action) {
+static void handleCap(JoyAction action, Magneto *m) {
+  cap_set(Magneto_getHeading(m));
+  drawCapScreen();
+
   if (action == JOY_LEFT) {
     currentScreen = SCREEN_MENU;
     drawMenuScreen();
@@ -341,16 +383,15 @@ void ihm_init(void) {
   menuIndex = 0;
   modeIndex = 0;
 
-  lcd.createChar(0, degreeChar);
+  lcd.createChar(0, nordUp);
+  lcd.createChar(1, nordRight);
+  lcd.createChar(2, nordDown);
+  lcd.createChar(3, nordLeft);
 
   drawHomeScreen();
 }
 
-void ihm_update(JoyAction action) {
-  if (action == JOY_NONE) {
-    return;
-  }
-
+void ihm_update(JoyAction action, Magneto *m, AccelData *accel) {
   switch (currentScreen) {
     case SCREEN_HOME:
       handleHome(action);
@@ -361,7 +402,7 @@ void ihm_update(JoyAction action) {
       break;
 
     case SCREEN_ANGLES:
-      handleAngles(action);
+      handleAngles(action, m, accel);
       break;
 
     case SCREEN_ROTATION:
@@ -373,7 +414,7 @@ void ihm_update(JoyAction action) {
       break;
 
     case SCREEN_CAP:
-      handleCap(action);
+      handleCap(action, m);
       break;
 
     default:

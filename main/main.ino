@@ -10,7 +10,6 @@ AccelData systemeAccel;
 Magneto mag;
 
 void setup() {
-    Serial.begin(9600);
     initAccel();
     Magneto_init(&mag);
     joystick_init();
@@ -27,8 +26,6 @@ void setup() {
     systemeAccel.pitch = 0;
     systemeAccel.smoothServoAngle = 90;
     systemeAccel.lastTimeRecord = millis();
-    
-    Serial.println("Demo Accéléromètre");
 }
 
 void loop() {
@@ -37,21 +34,7 @@ void loop() {
     Magneto_readRaw(&mag);
     Magneto_computeHeading(&mag);
 
-    Serial.print("Cap (deg) : ");
-    Serial.println(Magneto_getHeading(&mag));
-
-    Serial.print("ROULIS (Servo 0-180): ");
-    Serial.print(systemeAccel.smoothServoAngle);
-    Serial.print(" | TANGAGE (Moteur DC): ");
-    Serial.print(systemeAccel.pitch);
-    Serial.println("°");
-
     JoyAction action = joystick_read();
-
-    if (action != JOY_NONE) {
-      ihm_update(action);
-      delay(200);
-    }
-
+    ihm_update(action, &mag, &systemeAccel);
     delay(100);
 }
