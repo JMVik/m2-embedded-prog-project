@@ -39,45 +39,12 @@ static const ControlMode modeList[] = {
 /* ============================================================
  * SYMBOLES LCD (NORD)
  * ============================================================ */
-static uint8_t nordUp[8] = {
-  0b00100,
-  0b01110,
-  0b10101,
-  0b00100,
-  0b00100,
-  0b00100,
+uint8_t degreeChar[8] = {
+  0b00110,
+  0b01001,
+  0b01001,
+  0b00110,
   0b00000,
-  0b00000
-};
-
-static uint8_t nordRight[8] = {
-  0b00100,
-  0b00010,
-  0b11111,
-  0b00010,
-  0b00100,
-  0b00000,
-  0b00000,
-  0b00000
-};
-
-static uint8_t nordDown[8] = {
-  0b00000,
-  0b00100,
-  0b00100,
-  0b00100,
-  0b10101,
-  0b01110,
-  0b00100,
-  0b00000
-};
-
-static uint8_t nordLeft[8] = {
-  0b00100,
-  0b01000,
-  0b11111,
-  0b01000,
-  0b00100,
   0b00000,
   0b00000,
   0b00000
@@ -374,10 +341,7 @@ void ihm_init(void) {
   menuIndex = 0;
   modeIndex = 0;
 
-  lcd.createChar(0, nordUp);
-  lcd.createChar(1, nordRight);
-  lcd.createChar(2, nordDown);
-  lcd.createChar(3, nordLeft);
+  lcd.createChar(0, degreeChar);
 
   drawHomeScreen();
 }
