@@ -20,7 +20,6 @@ static int8_t lastDirection = 0;
 
 #define DC_MIN_PWM 60
 #define DC_MAX_PWM 255
-#define DC_MAX_RPM 200
 
 // ===============================
 // Initialisation moteur
@@ -106,10 +105,10 @@ int16_t DCMotor_GetRPM(void)
     if (lastDirection == 0 || lastPWM == 0)
         return 0;
 
-    int16_t rpm = (int32_t)lastPWM * DC_MAX_RPM / 255;
+    int16_t percent = (int16_t)lastPWM * 100 / 255;
 
     if (lastDirection < 0)
-        rpm = -rpm;
+        percent = -percent;
 
-    return rpm;
+    return (int8_t)percent;
 }
