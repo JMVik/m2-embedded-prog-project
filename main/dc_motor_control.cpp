@@ -20,7 +20,7 @@ static int8_t lastDirection = 0;
 
 #define DC_MIN_PWM 60
 #define DC_MAX_PWM 255
-#define DC_MAX_RPM 300   // hypothèse réaliste
+#define DC_MAX_RPM 200
 
 // ===============================
 // Initialisation moteur

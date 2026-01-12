@@ -1,19 +1,8 @@
 #ifndef MODE_MOTEUR_H
 #define MODE_MOTEUR_H
 
-#include "ihm.h"
+#include "motor_type.h"
 #include <stdbool.h>
-
-/**
- * @enum ControlMode
- * @brief Modes de pilotage du système.
- */
-typedef enum {
-  MODE_MANUAL = 0,
-  MODE_ACCEL,
-  MODE_CAP
-} ControlMode;
-
 
 /**
  * @brief Initialise le mode de contrôle

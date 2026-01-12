@@ -2,6 +2,7 @@
 #include <Wire.h>
 #include "rgb_lcd.h"
 #include "ihm.h"
+#include "motor_controller.h"
 
 static rgb_lcd lcd;
 
@@ -309,6 +310,14 @@ static void handleAngles(JoyAction action, Magneto *m, AccelData *accel) {
 }
 
 static void handleRotation(JoyAction action) {
+  int16_t rpm = MotorController_GetMotorRPM();
+  rotation_set(
+      abs(rpm),
+      (rpm >= 0) ? ROT_CCW : ROT_CW
+  );
+
+  drawRotationScreen();
+
   if (action == JOY_LEFT) {
     currentScreen = SCREEN_MENU;
     drawMenuScreen();

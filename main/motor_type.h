@@ -11,7 +11,7 @@ typedef enum
 {
     MODE_MANUAL = 0,
     MODE_ACCEL  = 1,
-    MODE_COMPASS = 2
+    MODE_CAP = 2
 } ControlMode;
 
 /**

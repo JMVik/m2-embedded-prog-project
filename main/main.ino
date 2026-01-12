@@ -6,17 +6,13 @@
 #include "angles.h"
 
 // ===== Configuration matérielle =====
-#define SERVO_PIN   9
+#define SERVO_PIN   10
 #define DC_IN1      2
 #define DC_IN2      3
 #define DC_ENABLE   11
 #define POT_PIN     A0
 
 // ===== Etat système =====
-static ControlMode currentMode = MODE_MANUAL;
-static int16_t rollDeg  = 0;
-static int16_t pitchDeg = 0;
-static int16_t capDeg   = 0;
 static uint8_t manualTarget = 0; // 0 = SERVO, 1 = DC
 
 // Instance locale unique (Passée par pointeur aux fonctions) 
@@ -26,6 +22,7 @@ bool isAccelNumeric;
 MotorController motors;
 
 void setup() {
+    Serial.begin(115200);
     isAccelNumeric = true;
     initAccel();
     Magneto_init(&mag);
@@ -44,7 +41,6 @@ void setup() {
     systemeAccel.smoothServoAngle = 90;
     systemeAccel.lastTimeRecord = millis();
 
-    Serial.begin(115200);
     pinMode(POT_PIN, INPUT);
 
     MotorController_Init(&motors,
@@ -62,12 +58,7 @@ void handleSerial(void)
 
     switch (cmd)
     {
-        case 'm': currentMode = (ControlMode)Serial.parseInt(); break;
-        case 't': manualTarget = Serial.parseInt(); break;
-        case 'r': rollDeg  = Serial.parseInt(); break;
-        case 'p': pitchDeg = Serial.parseInt(); break;
-        case 'c': capDeg   = Serial.parseInt(); break;
-        case '?': printStatus(); break;
+        case 'm': manualTarget = Serial.parseInt(); break;
     }
 
     while (Serial.available()) Serial.read();
@@ -83,7 +74,7 @@ void loop() {
     uint32_t now = millis();
     uint16_t pot = analogRead(POT_PIN);
 
-    switch (currentMode)
+    switch (mode_moteur_get())
     {
         case MODE_MANUAL:
             if (manualTarget == 0)
@@ -93,11 +84,11 @@ void loop() {
             break;
 
         case MODE_ACCEL:
-            MotorController_Accel(&motors, rollDeg, pitchDeg);
+            MotorController_Accel(&motors, systemeAccel.smoothServoAngle, systemeAccel.pitch);
             break;
 
-        case MODE_COMPASS:
-            MotorController_Compass(&motors, capDeg);
+        case MODE_CAP:
+            MotorController_Compass(&motors, Magneto_getHeading(&mag));
             break;
     }
 
