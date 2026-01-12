@@ -24,7 +24,7 @@ MotorController motors;
 void setup() {
     Serial.begin(115200);
     isAccelNumeric = true;
-    initAccel();
+    initAccel(&systemeAccel);
     Magneto_init(&mag);
     joystick_init();
     ihm_init();
@@ -34,12 +34,6 @@ void setup() {
     Magneto_computeHeading(&mag);
     int16_t current = Magneto_getHeading(&mag);
     Magneto_setOffset(&mag, 360 - current); // ajustement automatique
-    
-    // Initialisation des valeurs de départ
-    systemeAccel.roll = 90; 
-    systemeAccel.pitch = 0;
-    systemeAccel.smoothServoAngle = 90;
-    systemeAccel.lastTimeRecord = millis();
 
     pinMode(POT_PIN, INPUT);
 
