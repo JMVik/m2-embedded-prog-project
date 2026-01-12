@@ -1,130 +1,197 @@
-/**
- * @file main.ino
- * @brief Programme principal du projet de pilotage de moteurs.
- *
- * Ce programme intègre tous les modules développés par les étudiants :
- * - IHM (Interface Homme-Machine)
- * - Contrôle des moteurs (servo et DC)
- * - Mesure des angles (accéléromètre)
- * - Mesure du cap (magnétomètre)
- *
- * @note Les modules qui ne sont pas encore développés par les autres étudiants
- *       utilisent des valeurs par défaut.
- */
+#include "servo_control.h"
+#include "dc_motor_control.h"
 
-// Modules existants (IHM)
-#ifdef USE_IHM
-#include "joystick.h"
-#include "ihm.h"
-#include "angles.h"
-#endif
+// ==================================================
+// Configuration matérielle
+// ==================================================
 
-// Modules de contrôle des moteurs
-#include "controle_moteurs.h"
-#include "mode_moteur.h"
-#include "rotation.h"
+#define SERVO_PIN     9
+#define DC_IN1        2
+#define DC_IN2        3
+#define DC_ENABLE     11
+#define POT_PIN       A0
 
-/* ============================================================
- * CONFIGURATION MATÉRIELLE
- * ============================================================ */
+// ==================================================
+// Objets
+// ==================================================
 
-// Broches du servo-moteur
-#define SERVO_PIN            9
+Servo servoMotor;
+ServoState servoState;
 
-// Broches du moteur DC (pont en H L298N)
-#define MOTOR_IN1            7
-#define MOTOR_IN2            8
-#define MOTOR_PWM            6
+// ==================================================
+// Variables IHM série (simulation)
+// ==================================================
 
-// Broche du potentiomètre
-#define POT_PIN              A0
+static ControlMode currentMode = MODE_MANUAL;
+static uint8_t manualTarget = 0;   // 0 = SERVO, 1 = DC
 
-/* ============================================================
- * FONCTIONS D'INITIALISATION
- * ============================================================ */
+static int16_t rollDeg  = 0;        // roulis simulé
+static int16_t pitchDeg = 0;        // tangage simulé
+static int16_t capDeg   = 0;        // cap simulé (0–360)
 
-/**
- * @brief Initialisation du système.
- */
-void setup() {
-  // Initialiser la communication série pour le debug
-  Serial.begin(9600);
-  Serial.println(F("=== Demarrage du systeme ==="));
+// ==================================================
+// Fonctions utilitaires
+// ==================================================
 
-#ifdef USE_IHM
-  // Initialiser le joystick et l'IHM
-  joystick_init();
-  ihm_init();
-  Serial.println(F("IHM initialisee"));
-#endif
-
-  // Initialiser le mode de contrôle
-  mode_moteur_init();
-  Serial.println(F("Mode moteur initialise"));
-
-  // Configuration du système de contrôle des moteurs
-  ControleConfig config;
-  config.servoPin = SERVO_PIN;
-  config.moteurIN1 = MOTOR_IN1;
-  config.moteurIN2 = MOTOR_IN2;
-  config.moteurPWM = MOTOR_PWM;
-  config.potentiometrePin = POT_PIN;
-  config.tachymetrePin = TACHY_PIN;
-  config.tachyPulsesPerRev = TACHY_PULSES_PER_REV;
-
-  controle_init(&config);
-  Serial.println(F("Controle moteurs initialise"));
-
-  Serial.println(F("=== Systeme pret ==="));
+uint16_t readPotRaw(void)
+{
+    return analogRead(POT_PIN);
 }
 
-/* ============================================================
- * BOUCLE PRINCIPALE
- * ============================================================ */
+uint8_t potToServoAngle(uint16_t pot)
+{
+    return map(pot, 0, 1023, 0, 180);
+}
 
-/**
- * @brief Boucle principale du programme.
- */
-void loop() {
-#ifdef USE_IHM
-  // Gérer l'interface utilisateur
-  JoyAction action = joystick_read();
-  if (action != JOY_NONE) {
-    ihm_update(action);
-    delay(200);
-  }
-#endif
+DCMotorCommand potToDCMotor(uint16_t pot)
+{
+    DCMotorCommand cmd;
+    int16_t centered = pot - 512;
 
-  // Récupérer le mode de pilotage actuel
-  ControlMode mode = mode_moteur_get();
+    if (centered > 30)
+    {
+        cmd.direction = 1;
+        cmd.speed = map(centered, 30, 511, 60, 255);
+    }
+    else if (centered < -30)
+    {
+        cmd.direction = -1;
+        cmd.speed = map(-centered, 30, 511, 60, 255);
+    }
+    else
+    {
+        cmd.direction = 0;
+        cmd.speed = 0;
+    }
 
-  simulatedRoll = angles_getRoll();
-  simulatedPitch = angles_getPitch();
-  simulatedHeading = cap_getHeading();
+    return cmd;
+}
 
-  // Mettre à jour le contrôle des moteurs
-  controle_update(mode, simulatedRoll, simulatedPitch, simulatedHeading);
+// ==================================================
+// CAP ABSOLU (0–360) → SERVO (BOUSSOLE DOUBLE FLÈCHE)
+// ==================================================
 
-  // Récupérer et afficher les données de rotation
-  RotationData rotData = controle_getRotationData();
+uint8_t compassToServoAngle(int16_t cap)
+{
+    if (cap < 0)   cap = 0;
+    if (cap > 360) cap = 360;
 
-  rotation_set(rotData.speed_rpm, rotData.direction);
+    if (cap <= 180)
+        return (uint8_t)cap;
+    else
+        return (uint8_t)(cap - 180);
+}
 
-  // Debug sur Serial (à retirer en production)
-  static uint32_t lastDebugTime = 0;
-  if (millis() - lastDebugTime > 1000) {
-    lastDebugTime = millis();
+// ==================================================
+// Affichage état système (?)
+// ==================================================
 
-    Serial.print(F("Mode: "));
-    Serial.print(mode);
-    Serial.print(F(" | Servo: "));
-    Serial.print(controle_getServoAngle());
-    Serial.print(F("deg | Moteur: "));
-    Serial.print(controle_getMotorSpeed());
-    Serial.print(F("% | RPM: "));
-    Serial.println(rotData.speed_rpm);
-  }
+void printStatus(void)
+{
+    Serial.println(F("===== ETAT SYSTEME ====="));
 
-  // Petit délai pour stabiliser la boucle
-  delay(50);
+    Serial.print(F("Mode           : "));
+    Serial.println(currentMode);
+
+    Serial.print(F("Servo angle    : "));
+    Serial.println(servoState.currentAngle);
+
+    Serial.print(F("Roulis (deg)   : "));
+    Serial.println(rollDeg);
+
+    Serial.print(F("Tangage (deg)  : "));
+    Serial.println(pitchDeg);
+
+    Serial.print(F("Cap (deg)      : "));
+    Serial.println(capDeg);
+
+    Serial.print(F("Vitesse moteur : "));
+    Serial.print(DCMotor_GetRPM());
+    Serial.println(F(" tr/min"));
+
+    Serial.println(F("========================"));
+}
+
+// ==================================================
+// IHM série de test
+// ==================================================
+
+void handleSerial(void)
+{
+    if (!Serial.available()) return;
+
+    char cmd = Serial.read();
+
+    switch (cmd)
+    {
+        case 'm': currentMode = (ControlMode)Serial.parseInt(); break;
+        case 't': manualTarget = Serial.parseInt(); break;
+        case 'r': rollDeg = Serial.parseInt(); break;
+        case 'p': pitchDeg = Serial.parseInt(); break;
+        case 'c': capDeg = Serial.parseInt(); break;
+        case '?': printStatus(); break;
+    }
+
+    while (Serial.available()) Serial.read();
+}
+
+// ==================================================
+// Setup
+// ==================================================
+
+void setup()
+{
+    Serial.begin(115200);
+
+    pinMode(POT_PIN, INPUT);
+
+    Servo_Init(&servoMotor, SERVO_PIN, &servoState);
+    DCMotor_Init(DC_IN1, DC_IN2, DC_ENABLE);
+
+    Serial.println(F("MODE CAP = BOUSSOLE (DOUBLE FLÈCHE)"));
+}
+
+// ==================================================
+// Loop
+// ==================================================
+
+void loop()
+{
+    handleSerial();
+    uint32_t now = millis();
+
+    switch (currentMode)
+    {
+        case MODE_MANUAL:
+        {
+            uint16_t pot = readPotRaw();
+            servoState.targetAngle = potToServoAngle(pot);
+
+            DCMotorCommand stopCmd = {0, 0};
+            DCMotor_Apply(&stopCmd);
+            break;
+        }
+
+        case MODE_ACCEL:
+        {
+            servoState.targetAngle =
+                Servo_ComputeTargetFromInclination(rollDeg);
+
+            DCMotorCommand cmd =
+                DCMotor_ComputeFromPitch(pitchDeg);
+            DCMotor_Apply(&cmd);
+            break;
+        }
+
+        case MODE_COMPASS:
+        {
+            servoState.targetAngle = compassToServoAngle(capDeg);
+
+            DCMotorCommand stopCmd = {0, 0};
+            DCMotor_Apply(&stopCmd);
+            break;
+        }
+    }
+
+    Servo_Update(&servoMotor, &servoState, now);
 }
