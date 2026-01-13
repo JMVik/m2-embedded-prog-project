@@ -8,10 +8,10 @@ static const int PIN_ANALOG_Y = A1;       // Entrée analogique pour l'axe de ta
 
 void initAccel(AccelData *a) {
     Wire.begin(); // Initialisation bus I2C pour capteur numérique
-    systemeAccel.roll = 90; 
-    systemeAccel.pitch = 0;
-    systemeAccel.smoothServoAngle = 90;
-    systemeAccel.lastTimeRecord = millis();
+    a->roll = 90; 
+    a->pitch = 0;
+    a->smoothServoAngle = 90;
+    a->lastTimeRecord = millis();
 }
 
 /**
