@@ -15,10 +15,9 @@ struct AccelData {
 };
 
 /**
- * @brief Initialise les périphériques et la configuration nécessaires aux capteurs
- * @param data Pointeur vers la structure de données à initialiser
+ * @brief Initialise les périphériques nécessaires aux capteurs
  */
-void initAccel(AccelData *a);
+void initAccel();
 
 /**
  * @brief Fonction maîtresse gérant l'acquisition et le filtrage cinématique
