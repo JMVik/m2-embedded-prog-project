@@ -28,20 +28,24 @@ void Servo_Init(Servo* servo, uint8_t pin, ServoState* state)
 // Calcul consigne servo (AVEC SATURATION)
 // ==================================================
 
-uint8_t Servo_ComputeTargetFromInclination(int16_t inclinationDeg)
+uint8_t Servo_ComputeTargetFromInclination(int16_t rollisDeg)
 {
-    // Limitation physique de l’entrée (sécurité)
-    if (inclinationDeg > 90)  inclinationDeg = 90;
-    if (inclinationDeg < -90) inclinationDeg = -90;
+    // Recentrage du repère
+    int16_t inclinaison = rollisDeg - 90;
 
-    int16_t angle = SERVO_CENTER + inclinationDeg;
+    // Limitation physique (sécurité)
+    if (inclinaison > 90)  inclinaison = 90;
+    if (inclinaison < -90) inclinaison = -90;
+    
+    int16_t angle = SERVO_CENTER + inclinaison;
 
-    // SATURATION ABSOLUE (OBLIGATOIRE)
+    // Saturation absolue
     if (angle < SERVO_MIN_ANGLE) angle = SERVO_MIN_ANGLE;
     if (angle > SERVO_MAX_ANGLE) angle = SERVO_MAX_ANGLE;
 
     return (uint8_t)angle;
 }
+
 
 // ==================================================
 // Mise à jour progressive (20°/s)

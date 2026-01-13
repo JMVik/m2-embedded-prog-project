@@ -20,7 +20,7 @@
 static uint32_t lastSensorTime = 0;
 static uint32_t lastIhmTime    = 0;
 
-#define SENSOR_PERIOD  60    // 16.6 Hz capteurs
+#define SENSOR_PERIOD  100    // 16.6 Hz capteurs
 #define IHM_PERIOD     100   // 10 Hz affichage
 
 // ==================================================
@@ -156,12 +156,10 @@ void loop()
                 }
                 break;
         }
+
+        MotorController_Update(&motors, now);
     }
 
-    // ==========================================
-    // Mise à jour moteurs (temps réel)
-    // ==========================================
-    MotorController_Update(&motors, now);
 
     // ==========================================
     // IHM + joystick (10 Hz)
