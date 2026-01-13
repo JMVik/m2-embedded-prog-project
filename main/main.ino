@@ -5,13 +5,7 @@ AccelData systemeAccel;
 
 void setup() {
     Serial.begin(9600);
-    initAccel();
-
-    systemeAccel.roll = 90; 
-    systemeAccel.pitch = 0;
-    systemeAccel.smoothServoAngle = 90;
-    systemeAccel.lastTimeRecord = millis();
-
+    initAccel(&systemeAccel);
     Serial.println("Demo Accéléromètre");
 }
 
