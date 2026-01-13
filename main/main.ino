@@ -54,7 +54,11 @@ void setup()
 
     // ----- Initialisations -----
     isAccelNumeric = true;
-    initAccel(&systemeAccel);
+    initAccel();
+    systemeAccel.roll = 90; 
+    systemeAccel.pitch = 0;
+    systemeAccel.smoothServoAngle = 90;
+    systemeAccel.lastTimeRecord = millis();
 
     Magneto_init(&mag);
     joystick_init();
@@ -72,7 +76,6 @@ void setup()
     Magneto_startCalibration(&mag);
     magCalibrating = true;
     magCalStart = millis();
-}
 
 // ==================================================
 // Gestion commandes série

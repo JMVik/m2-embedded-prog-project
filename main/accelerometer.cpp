@@ -6,12 +6,8 @@ static const uint8_t BMA220_ADDR = 0x0A;  // Adresse I2C de l'accéléromètre n
 static const int PIN_ANALOG_X = A0;       // Entrée analogique pour l'axe de roulis
 static const int PIN_ANALOG_Y = A1;       // Entrée analogique pour l'axe de tangage
 
-void initAccel(AccelData *a) {
+void initAccel() {
     Wire.begin(); // Initialisation bus I2C pour capteur numérique
-    a->roll = 90; 
-    a->pitch = 0;
-    a->smoothServoAngle = 90;
-    a->lastTimeRecord = millis();
 }
 
 /**
