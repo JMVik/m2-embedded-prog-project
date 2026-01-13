@@ -20,7 +20,7 @@
 static uint32_t lastSensorTime = 0;
 static uint32_t lastIhmTime    = 0;
 
-#define SENSOR_PERIOD  20    // 50 Hz capteurs
+#define SENSOR_PERIOD  60    // 16.6 Hz capteurs
 #define IHM_PERIOD     100   // 10 Hz affichage
 
 // ==================================================
@@ -54,11 +54,7 @@ void setup()
 
     // ----- Initialisations -----
     isAccelNumeric = true;
-    initAccel();
-    systemeAccel.roll = 90; 
-    systemeAccel.pitch = 0;
-    systemeAccel.smoothServoAngle = 90;
-    systemeAccel.lastTimeRecord = millis();
+    initAccel(&systemeAccel);
 
     Magneto_init(&mag);
     joystick_init();
@@ -76,6 +72,7 @@ void setup()
     Magneto_startCalibration(&mag);
     magCalibrating = true;
     magCalStart = millis();
+}
 
 // ==================================================
 // Gestion commandes série
